@@ -1,5 +1,7 @@
 ====== Mediasyntax Plugin for DokuWiki ======
 
+This fork is maintained for DokuWiki 2026-07-14 "Mort" and PHP 8.3.
+
 All documentation for the Mediasyntax Plugin is available online at:
 
   * https://www.dokuwiki.org/plugin:mediasyntax
