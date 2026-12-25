@@ -115,8 +115,6 @@ class action_plugin_mediasyntax extends DokuWiki_Action_Plugin
         global $ID;
 
         $cache =& $event->data;
-        if (!isset($cache->page) || ($cache->page != $ID)) return;
-        if (!isset($cache->mode) || !in_array($cache->mode, $this->supportedModes)) return;
 
         // we're only interested in instructions of the current page
         // without the ID check we'd get the cache objects for included pages as well
@@ -126,7 +124,11 @@ class action_plugin_mediasyntax extends DokuWiki_Action_Plugin
         $pages = $this->_included_pages($ID);
         if ($pages === false)
         {
+            // Never leave this result under the default cache name: other pages
+            // that include this one read that file without a permission check.
             $cache->depends['purge'] = true;
+            $cache->key .= '#uncacheable';
+            $cache->cache = getCacheName($cache->key, $cache->ext);
             return;
         }
 
@@ -137,8 +139,17 @@ class action_plugin_mediasyntax extends DokuWiki_Action_Plugin
             $cache->depends['files'][] = wikiFN($page);
             $key .= '#' . $page . '|ACL' . auth_quickaclcheck($page);
         }
-        unset($found[$id]);
-        return $memo[$id] = array_keys($found);
+
+        // empty $key implies no includes, so nothing to do
+        if(empty($key)) return;
+
+        // mark the cache as being modified by the include plugin
+        $cache->include = true;
+
+        // set new cache key & cache name
+        // now also dependent on included page ids and their ACL_READ status
+        $cache->key .= $key;
+        $cache->cache = getCacheName($cache->key, $cache->ext);
     }
 
     // Follow nested includes once per page, including circular references.
