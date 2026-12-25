@@ -246,7 +246,14 @@ class helper_plugin_mediasyntax extends DokuWiki_Plugin
                             if ($flags['footer']) {
                                 $ins[$i] = $this->_footer($page, $sect, '', $flags, 0);
                             } else {
-                                unset($ins[$i]);
+                                // Remove the entry and close the gap. A plain unset()
+                                // leaves a hole in the array, so array_slice() above, which
+                                // counts elements and not keys, would insert every later
+                                // include one place too low for each missing page.
+                                array_splice($ins, $i, 1);
+                                $num--;
+                                $i--;
+                                if ($range) $range--;
                             }
                         } else {
                             $ins_inc = $this->_get_instructions($page, $sect, $mode, $lvl, $flags);
